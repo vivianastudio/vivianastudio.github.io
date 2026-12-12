@@ -38,7 +38,7 @@ h2.sec{font-size:clamp(22px,3vw,28px);margin:0 0 14px;font-weight:700;letter-spa
 .brand h1{margin:0;font:400 clamp(28px,5.4vw,50px)/1.1 Limelight,"Playfair Display",Georgia,serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .brand h1 small{font:500 clamp(22px,4vw,38px)/1 "Noto Sans TC",sans-serif;padding-left:16px;border-left:2px solid #ffffffaa;letter-spacing:.08em}
 .brand p{margin:10px 0 0;font-size:15px;line-height:1.7;opacity:.95;white-space:pre-line}
-.rate{display:inline-block;margin-top:10px;background:#ffffff2e;border-radius:999px;padding:4px 14px;font-size:14px}
+.storebtn{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 22px;border-radius:999px;background:#fff;color:#e4572e;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #6e4f3a33}.rate{display:inline-block;margin-top:10px;background:#ffffff2e;border-radius:999px;padding:4px 14px;font-size:14px}
 
 /* 四大保證 */
 .perks{padding:clamp(12px,3vw,22px) 0 4px}
@@ -125,6 +125,7 @@ footer b{font:600 italic 20px "Playfair Display",serif;color:var(--ink);display:
 ✍️嚴選泰國流行趨勢＆在地好物
 來源 100% 安心有保障 🛒🔒
 跟著我，一起挖掘最質感的泰國美學✨</p>
+      <a class="storebtn" id="storeBtn" href="https://s.shopee.tw/20xkBLPpfX" target="_blank" rel="noopener">逛蝦皮賣場</a>
           </div>
   </div>
 </header>
@@ -154,7 +155,7 @@ footer b{font:600 italic 20px "Playfair Display",serif;color:var(--ink);display:
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
-let products=[],cfg={name:'ViViana Studio',note:'ViViAna 親自訂購・泰國直送台灣',rate:0.95,markup:15,fee:20,round:5,line:''},cat='全部',demo=false;
+let products=[],cfg={name:'ViViana Studio',note:'ViViAna 親自訂購・泰國直送台灣',rate:0.95,markup:15,fee:20,round:5,line:'',store:'https://s.shopee.tw/20xkBLPpfX'},cat='全部',demo=false;
 const DEMO=[["小老闆海苔 經典原味","Tao Kae Noi","零食",0],["手標泰式紅茶茶葉 400g","ChaTraMue","飲品",0],["泰國芒果乾 500g","Dried Mango","零食",0]].map((r,i)=>({id:'d'+i,name:r[0],th:r[1],cat:r[2],thb:r[3],twd:0,shopee:'',iopen:'',img:''}));
 
 function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
@@ -166,7 +167,7 @@ async function load(){
   try{
     const [pr,st]=await Promise.all([fetch(url('商品')).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch(url('設定')).then(r=>r.ok?r.text():'').catch(()=>'')]);
     for(const r of csv(st).slice(1)){const k=(r[0]||'').trim(),v=(r[1]||'').trim();
-      if(k=='匯率')cfg.rate=n(v);else if(k=='加價比例')cfg.markup=n(v);else if(k=='每件費用')cfg.fee=n(v);else if(k=='進位')cfg.round=n(v)||1;else if(k=='LINE')cfg.line=v}
+      if(k=='匯率')cfg.rate=n(v);else if(k=='加價比例')cfg.markup=n(v);else if(k=='每件費用')cfg.fee=n(v);else if(k=='進位')cfg.round=n(v)||1;else if(k=='LINE')cfg.line=v;else if(k=='蝦皮賣場'&&safe(v))cfg.store=v}
     const rows=csv(pr),h=(rows[0]||[]).map(x=>x.trim()),ix=k=>h.indexOf(k),g=(r,k)=>ix(k)<0?'':(r[ix(k)]||'').trim();
     products=rows.slice(1).filter(r=>g(r,'名稱')&&!/^n/i.test(g(r,'上架'))).map((r,i)=>({id:'r'+i+'-'+g(r,'名稱'),name:g(r,'名稱'),th:g(r,'泰文名稱'),cat:g(r,'分類'),thb:n(g(r,'泰銖')),twd:n(g(r,'自訂台幣價')),shopee:g(r,'蝦皮連結'),iopen:g(r,'iOPEN連結'),img:g(r,'圖片網址')}));
     demo=false;render();
@@ -176,6 +177,7 @@ const twd=p=>{if(p.twd>0)return Math.round(p.twd);const r=+cfg.round||1;return M
 const money=v=>'NT$'+Number(v).toLocaleString('zh-TW');
 
 function render(){
+  {const b=$('storeBtn'),u=safe(cfg.store);b.hidden=!u;if(u)b.href=u}
   
   const cats=['全部',...new Set(products.map(p=>p.cat).filter(Boolean))];if(!cats.includes(cat))cat='全部';
   $('cats').innerHTML=cats.length>2?cats.map(c=>`<button class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join(''):'';
@@ -185,7 +187,7 @@ function render(){
   $('foot').textContent=demo?'目前為範例商品（尚未連結 Google 試算表）。':'';
 }
 function card(p){
-  const s=safe(p.shopee),i=safe(p.iopen),im=safe(p.img);
+  const s=safe(p.shopee)||safe(cfg.store),i=safe(p.iopen),im=safe(p.img);
   return `<article class="p"><div class="ph">${im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span>${esc(p.name.slice(0,1))}</span>`}${p.cat?`<em class="cat">${esc(p.cat)}</em>`:''}</div>
   <div class="pb"><h3>${esc(p.name)}</h3>${p.th?`<div class="th">${esc(p.th)}</div>`:''}
   ${(p.twd>0||p.thb>0)?`<div class="price"><b class="num">${money(twd(p))}</b></div>`:''}
